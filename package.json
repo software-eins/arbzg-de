@@ -1,0 +1,64 @@
+{
+  "name": "arbzg-de",
+  "version": "0.1.0",
+  "description": "Deterministische technische Vorprüfung für deutsches Arbeitszeitrecht (ArbZG, optional JArbSchG/MuSchG), alle 16 Bundesländer-Feiertage und DATEV-LODAS/LuG-Zeitexport-Validierung (Library, CLI & Local MCP) – von zeitstrom (Software 1 GmbH).",
+  "license": "MIT",
+  "author": "Software 1 GmbH (zeitstrom)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/software-eins/arbzg-de.git"
+  },
+  "homepage": "https://www.zeitstrom.com",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "arbzg-de": "./dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "skills/",
+    "LICENSE",
+    "README.md",
+    "SKILL.md"
+  ],
+  "keywords": [
+    "arbzg",
+    "arbeitszeitgesetz",
+    "jarbschg",
+    "muschg",
+    "datev",
+    "lodas",
+    "lohn-und-gehalt",
+    "feiertage",
+    "bundeslaender",
+    "zeiterfassung",
+    "compliance",
+    "mcp",
+    "agent-skills",
+    "zeitstrom",
+    "germany",
+    "payroll"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  },
+  "scripts": {
+    "build": "node -e \"import('node:fs').then(f=>f.rmSync('dist',{recursive:true,force:true}))\" && tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.ts",
+    "test:verbose": "node --test --test-reporter=spec test/*.test.ts",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
+  }
+}
