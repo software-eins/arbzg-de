@@ -6,7 +6,7 @@
   "author": "Software 1 GmbH (zeitstrom)",
   "repository": {
     "type": "git",
-    "url": "https://github.com/software-eins/arbzg-de.git"
+    "url": "git+https://github.com/software-eins/arbzg-de.git"
   },
   "homepage": "https://www.zeitstrom.com",
   "type": "module",
@@ -19,7 +19,7 @@
     }
   },
   "bin": {
-    "arbzg-de": "./dist/cli.js"
+    "arbzg-de": "dist/cli.js"
   },
   "files": [
     "dist/",
