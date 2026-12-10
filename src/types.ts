@@ -2,8 +2,10 @@
  * Core types, statutory rule defaults, and mandatory legal notice for arbzg-de.
  */
 
+export const LEGAL_BASIS_AS_OF = "2026-12-10" as const;
+
 export const LEGAL_NOTICE =
-  "Technische Vorprüfung nach den gesetzlichen Grundregeln des ArbZG – ersetzt keine Rechtsberatung und berücksichtigt keine abweichenden Tarifverträge, Betriebsvereinbarungen oder behördlichen Ausnahmen." as const;
+  "Technische Berechnung nach den gesetzlichen Grundregeln des Arbeitszeitrechts (ArbZG, JArbSchG, MuSchG) auf Basis der übergebenen Daten. Keine Rechtsberatung und keine Prüfung des Einzelfalls. Tarifverträge, Betriebsvereinbarungen, behördliche Ausnahmen und Vertragsklauseln sind nicht berücksichtigt (siehe notChecked). Herausgeber: Software 1 GmbH (zeitstrom)." as const;
 
 export const NOT_CHECKED: readonly string[] = [
   "Lage der Pausen innerhalb der Schicht (§ 4 S. 1 ArbZG: „im Voraus feststehend“) sowie Lage bei reiner Summenangabe ohne explizite Pausenintervalle",
@@ -12,7 +14,7 @@ export const NOT_CHECKED: readonly string[] = [
   "Ersatzruhetag unmittelbar im Anschluss an eine Ruhezeit (§ 11 Abs. 4 ArbZG)",
   "Schichtbetriebs-Vorverlegung der Sonn- und Feiertagsruhe (§ 9 Abs. 2, 3 ArbZG)",
   "24-Stunden-Werktags-Höchstgrenze bei zwei durch ≥ 11 h getrennten Diensten am selben Tag (§ 3 S. 2 ArbZG)",
-  "Berufsschulzeiten (§ 9 JArbSchG), Kinderarbeitsverbot / Vollzeitschulpflicht (§§ 2 Abs. 3, 5 JArbSchG), Soll-Regel 2 freie Samstage (§ 16 Abs. 2 S. 2 JArbSchG) & Freistellung für Feiertagsarbeit Jugendlicher (§ 18 Abs. 3 JArbSchG)",
+  "Berufsschulzeiten (§ 9 JArbSchG), Altersgrenzen / Vollzeitschulpflicht (§§ 2, 5, 7 JArbSchG), Soll-Regel 2 freie Samstage (§ 16 Abs. 2 S. 2 JArbSchG) & Freistellung für Feiertagsarbeit Jugendlicher (§ 18 Abs. 3 JArbSchG)",
   "Mutterschutz-Schutzfristen (§ 3 MuSchG), Stillzeiten (§ 7 MuSchG), Beschäftigungsverbote (§§ 11–16 MuSchG), Alleinarbeit sowie ärztliches Zeugnis & behördliche Genehmigung für 20–22 Uhr (§ 28 MuSchG)",
   "Arbeit bei mehreren Arbeitgebern (§ 2 Abs. 1 ArbZG) & Aufzeichnungspflichten (§ 16 Abs. 2 ArbZG, BAG 1 ABR 22/21)",
   "Personen, für die das Arbeitszeitgesetz nicht gilt (§ 18 Abs. 1 ArbZG); für Jugendliche unter 18 Jahren gilt vorrangig das JArbSchG (§ 18 Abs. 2 ArbZG) – ArbZG-Regeln laufen zur Transparenz parallel mit",
@@ -70,7 +72,7 @@ export type YouthShiftLength = "10" | "11";
 
 export type Severity = "blocker" | "warning" | "hint";
 export type RuleFamily = "arbzg" | "jarbschg" | "muschg" | "contract" | "plan" | "datev";
-export type RuleGroup = "legal-violations" | "conflicts" | "contract" | "datev";
+export type RuleGroup = "statutory-limits" | "conflicts" | "contract" | "datev";
 
 export interface RuleParams {
   restPeriodHours: number;
@@ -291,12 +293,16 @@ export interface EvaluationSummary {
   warnings: number;
   hints: number;
   byCode: Record<string, number>;
+  /** True when neither blockers nor warnings were triggered for the provided data. */
+  noStatutoryLimitHit: boolean;
+  /** @deprecated Backwards-compatible alias for `noStatutoryLimitHit` (kept in 0.1.x). */
   compliantTechnicalPrecheck: boolean;
 }
 
 export interface ArbzgEvaluationResult {
   tool: "arbzg-de";
   version: string;
+  legalBasisAsOf: typeof LEGAL_BASIS_AS_OF;
   country: string;
   state: GermanStateCode;
   window: { from: string; to: string };

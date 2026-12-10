@@ -325,7 +325,7 @@ export function evaluateMuSchGRules(
         subjectShiftId: chosen.block.shiftId,
         intrinsic: duty.blocks.length === 1,
         context: { duty_start: duty.start, duty_end: duty.end, consent_night_20_22: chosen.consent },
-        details: `${timeline.name}: Beschäftigung zwischen ${fromLabel} und 06:00 ist nicht zulässig; die ${chosen.block.name} am ${dayShort(chosen.day)} liegt ${clock(chosen.block.start)}–${clock(chosen.block.end)} (§ 5 MuSchG).`,
+        details: `${timeline.name}: Beschäftigung zwischen ${fromLabel} und 06:00 weicht von der gesetzlichen Nachtruhe ab; die ${chosen.block.name} am ${dayShort(chosen.day)} liegt ${clock(chosen.block.start)}–${clock(chosen.block.end)} (§ 5 MuSchG).`,
       }),
     );
   }

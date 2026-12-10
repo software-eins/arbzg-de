@@ -114,17 +114,21 @@ export function evaluateJArbSchGRules(
       if (hasShorterDuty) continue;
 
       // Under § 8 Abs. 2a JArbSchG, a completely free workday (0 h) in a known complete week
-      // (e.g. 4-day week Mon–Thu 8.5 h with Friday off) also balances up to 8.5 h.
+      // (e.g. 4-day week Mon–Thu 8.5 h with Friday off, or Mon–Sat when youthSaturday="allowed")
+      // balances up to 8.5 h only when fewer than 5 days were worked in that ISO week (§ 15 JArbSchG).
       const [monday] = isoWeekBounds(duty.date);
       if (timeline.knownWeeksSet !== null && timeline.knownWeeksSet.has(monday)) {
         const workedDates = new Set(weekDuties.filter((d) => isoWeekId(d.date) === dutyWeek).map((d) => d.date));
-        const hasFreeKnownWorkday = Array.from({ length: 5 }, (_, i) => addDays(monday, i)).some(
-          (d) =>
-            d !== duty.date &&
-            !workedDates.has(d) &&
-            isWorkday(d, timeline.holiday) &&
-            !timeline.absentOn(d),
-        );
+        const weekdaySpan = timeline.params(duty.date).youthSaturday === "allowed" ? 6 : 5;
+        const hasFreeKnownWorkday =
+          workedDates.size < WORKING_DAYS_LIMIT &&
+          Array.from({ length: weekdaySpan }, (_, i) => addDays(monday, i)).some(
+            (d) =>
+              d !== duty.date &&
+              !workedDates.has(d) &&
+              isWorkday(d, timeline.holiday) &&
+              !timeline.absentOn(d),
+          );
         if (hasFreeKnownWorkday) continue;
       }
     }
@@ -323,7 +327,7 @@ export function evaluateJArbSchGRules(
           shiftIds: blocks.map((b) => b.shiftId),
           subjectShiftId: blocks[0]!.shiftId,
           context: { day, age },
-          details: `${personLabel(timeline, protection, day)}: Beschäftigung am Samstag ${dayMonth(day)} ist nicht zulässig (§ 16 JArbSchG).`,
+          details: `${personLabel(timeline, protection, day)}: Beschäftigung am Samstag ${dayMonth(day)} weicht von der gesetzlichen Samstagsruhe ab (§ 16 JArbSchG, sofern keine gesetzliche Ausnahme gilt).`,
         }),
       );
     }
@@ -338,7 +342,7 @@ export function evaluateJArbSchGRules(
           shiftIds: blocks.map((b) => b.shiftId),
           subjectShiftId: blocks[0]!.shiftId,
           context: { day, free_sundays_in_month: null, age },
-          details: `${personLabel(timeline, protection, day)}: Beschäftigung am Sonntag ${dayMonth(day)} ist nicht zulässig (§ 17 JArbSchG).`,
+          details: `${personLabel(timeline, protection, day)}: Beschäftigung am Sonntag ${dayMonth(day)} weicht von der gesetzlichen Sonntagsruhe ab (§ 17 JArbSchG, sofern keine gesetzliche Ausnahme gilt).`,
         }),
       );
     }
@@ -378,8 +382,8 @@ export function evaluateJArbSchGRules(
     if (foundBlocks) {
       const label = holidayName ?? alwaysName ?? eveName ?? "";
       const details = after14
-        ? `${personLabel(timeline, protection, day)}: Beschäftigung am ${label}, ${dayMonth(day)}, nach 14:00 Uhr ist nicht zulässig (§ 18 Abs. 1 JArbSchG).`
-        : `${personLabel(timeline, protection, day)}: Beschäftigung am Feiertag „${label}“, ${dayMonth(day)}, ist nicht zulässig (§ 18 JArbSchG).`;
+        ? `${personLabel(timeline, protection, day)}: Beschäftigung am ${label}, ${dayMonth(day)}, nach 14:00 Uhr weicht von der gesetzlichen Feiertagsruhe ab (§ 18 Abs. 1 JArbSchG).`
+        : `${personLabel(timeline, protection, day)}: Beschäftigung am Feiertag „${label}“, ${dayMonth(day)}, weicht von der gesetzlichen Feiertagsruhe ab (§ 18 JArbSchG).`;
       hits.push(
         buildFinding({
           code: "jarbschg-holiday",

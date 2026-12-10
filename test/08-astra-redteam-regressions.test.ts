@@ -464,19 +464,23 @@ describe("08 · Astra Red-Team Regressions (All 18 Pre-Release Audit Findings)",
     assert.equal(errResp.error.data.legalNotice, LEGAL_NOTICE);
   });
 
-  // -- 16, 17, 18. Packaging prepack, SKILL.md byte parity & shell quoting -----------------------
-  it("Findings 16–18: package.json defines prepack, SKILL.md copies are byte-identical with quoted --config & pinned MCP version", () => {
+  // -- 16, 17, 18. Packaging prepack, single SKILL.md location & shell quoting -------------------
+  it("Findings 16–18: package.json defines prepack, only skills/arbzg-de/SKILL.md exists with quoted --config & pinned MCP version", () => {
     const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8")) as {
+      version: string;
       scripts: Record<string, string>;
+      files: string[];
+      sideEffects?: boolean;
     };
     assert.ok(pkg.scripts.prepack?.includes("build"));
+    assert.equal(pkg.sideEffects, false);
+    assert.equal(fs.existsSync(path.join(REPO_ROOT, "SKILL.md")), false);
+    assert.equal(pkg.files.includes("SKILL.md"), false);
 
-    const rootSkill = fs.readFileSync(path.join(REPO_ROOT, "SKILL.md"), "utf8");
     const nestedSkill = fs.readFileSync(path.join(REPO_ROOT, "skills", "arbzg-de", "SKILL.md"), "utf8");
-    assert.equal(rootSkill, nestedSkill);
-    assert.ok(rootSkill.includes("--config '12345|67890'"));
-    assert.ok(rootSkill.includes("arbzg-de@0.1.0"));
-    assert.equal(rootSkill.includes("--config 12345|67890"), false);
+    assert.ok(nestedSkill.includes("--config '12345|67890'"));
+    assert.ok(nestedSkill.includes(`arbzg-de@${pkg.version}`));
+    assert.equal(nestedSkill.includes("--config 12345|67890"), false);
   });
 
   // -- Opus Pre-Release Audit Regressions (B1–B4 + Polish) ---------------------------------------

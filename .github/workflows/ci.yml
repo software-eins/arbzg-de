@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm pack --dry-run
+      - name: Verify published TypeScript declarations (NodeNext & Bundler)
+        run: |
+          TMP=$(mktemp -d)
+          TARBALL=$(npm pack --pack-destination "$TMP" | tail -n 1)
+          mkdir -p "$TMP/consumer"
+          cd "$TMP/consumer"
+          npm init -y > /dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund "$TMP/$TARBALL"
+          printf 'import { PACKAGE_VERSION, LEGAL_BASIS_AS_OF, evaluateArbzg, validateDatevExport, getGermanHolidays } from "arbzg-de";\nconst r = evaluateArbzg({ blocks: [{ start: "2026-10-12T08:00:00", end: "2026-10-12T16:30:00", breakMinutes: 30 }] });\nconst d = validateDatevExport("101;1000;160,00\\r\\n");\nconst h = getGermanHolidays(2026, { state: "DE-BY" });\nconsole.log(PACKAGE_VERSION, LEGAL_BASIS_AS_OF, r.summary.noStatutoryLimitHit, d.valid, h.holidays.length);\n' > index.ts
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --target ES2022 --module NodeNext --moduleResolution NodeNext index.ts
+          "$GITHUB_WORKSPACE/node_modules/.bin/tsc" --strict --noEmit --target ES2022 --module ESNext --moduleResolution Bundler index.ts
+          node -e 'import("arbzg-de").then(m => { if (!m.evaluateArbzg({ blocks: [{ start: "2026-10-12T08:00:00", end: "2026-10-12T16:30:00", breakMinutes: 30 }] }).summary.noStatutoryLimitHit) process.exit(1); })'

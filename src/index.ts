@@ -7,6 +7,7 @@
  */
 
 export {
+  LEGAL_BASIS_AS_OF,
   LEGAL_NOTICE,
   NOT_CHECKED,
   DEFAULT_RULE_PARAMS,

@@ -10,7 +10,7 @@ import { parseArgs } from "node:util";
 import { validateDatevBuffer, type DatevDialect } from "./datev.ts";
 import { evaluateArbzg, getGermanHolidays, getRulesCatalog, PACKAGE_VERSION } from "./evaluate.ts";
 import { startMcpServer } from "./mcp.ts";
-import { LEGAL_NOTICE, type ArbzgEvaluationInput, type StateInput } from "./types.ts";
+import { LEGAL_BASIS_AS_OF, LEGAL_NOTICE, type ArbzgEvaluationInput, type StateInput } from "./types.ts";
 
 const VALID_DIALECTS = new Set<DatevDialect>(["auto", "zeitstrom", "lodas", "lug"]);
 
@@ -69,7 +69,15 @@ function main(): void {
     const command = positionals[0];
 
     if (values.version) {
-      printJson({ tool: "arbzg-de", version: PACKAGE_VERSION, legalNotice: LEGAL_NOTICE }, pretty);
+      printJson(
+        {
+          tool: "arbzg-de",
+          version: PACKAGE_VERSION,
+          legalBasisAsOf: LEGAL_BASIS_AS_OF,
+          legalNotice: LEGAL_NOTICE,
+        },
+        pretty,
+      );
       process.exitCode = 0;
       return;
     }
@@ -79,6 +87,7 @@ function main(): void {
         {
           tool: "arbzg-de",
           version: PACKAGE_VERSION,
+          legalBasisAsOf: LEGAL_BASIS_AS_OF,
           usage: [
             "arbzg-de check <arbeitszeiten.json | -> [--stdin] [--jarbschg] [--muschg] [--assume-open-boundaries] [--pretty]",
             "arbzg-de datev <export.csv | -> [--stdin] [--dialect auto|zeitstrom|lodas|lug] [--config 'berater|mandant'] [--regular-lanr 1000] [--expected-hours '{\"101\":160}'] [--strict-crlf] [--pretty]",
@@ -183,7 +192,13 @@ function main(): void {
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     printJson(
-      { tool: "arbzg-de", version: PACKAGE_VERSION, error: message, legalNotice: LEGAL_NOTICE },
+      {
+        tool: "arbzg-de",
+        version: PACKAGE_VERSION,
+        legalBasisAsOf: LEGAL_BASIS_AS_OF,
+        error: message,
+        legalNotice: LEGAL_NOTICE,
+      },
       pretty,
       process.stderr,
     );

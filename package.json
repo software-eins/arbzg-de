@@ -1,15 +1,17 @@
 {
   "name": "arbzg-de",
-  "version": "0.1.0",
-  "description": "Deterministische technische Vorprüfung für deutsches Arbeitszeitrecht (ArbZG, optional JArbSchG/MuSchG), alle 16 Bundesländer-Feiertage und DATEV-LODAS/LuG-Zeitexport-Validierung (Library, CLI & Local MCP) – von zeitstrom (Software 1 GmbH).",
+  "version": "0.1.1",
+  "description": "Deterministische Berechnung nach den gesetzlichen Grundregeln des deutschen Arbeitszeitrechts (ArbZG, optional JArbSchG/MuSchG), alle 16 Bundesländer-Feiertage und Prüfer für DATEV-LODAS-/LuG-/zeitstrom-Lohnimportdateien (Library, CLI & Local MCP) – von zeitstrom (Software 1 GmbH).",
   "license": "MIT",
   "author": "Software 1 GmbH (zeitstrom)",
+  "mcpName": "com.zeitstrom/arbzg-de",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/software-eins/arbzg-de.git"
   },
-  "homepage": "https://www.zeitstrom.com",
+  "homepage": "https://www.zeitstrom.com/open-source/",
   "type": "module",
+  "sideEffects": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -25,8 +27,7 @@
     "dist/",
     "skills/",
     "LICENSE",
-    "README.md",
-    "SKILL.md"
+    "README.md"
   ],
   "keywords": [
     "arbzg",
@@ -39,7 +40,7 @@
     "feiertage",
     "bundeslaender",
     "zeiterfassung",
-    "compliance",
+    "arbeitsrecht",
     "mcp",
     "agent-skills",
     "zeitstrom",
@@ -54,7 +55,7 @@
     "typescript": "^5.8.0"
   },
   "scripts": {
-    "build": "node -e \"import('node:fs').then(f=>f.rmSync('dist',{recursive:true,force:true}))\" && tsc",
+    "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.ts",
     "test:verbose": "node --test --test-reporter=spec test/*.test.ts",

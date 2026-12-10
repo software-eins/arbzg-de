@@ -7,7 +7,7 @@
  */
 
 import { daysInMonth } from "./calendar.ts";
-import { LEGAL_NOTICE } from "./types.ts";
+import { LEGAL_BASIS_AS_OF, LEGAL_NOTICE } from "./types.ts";
 
 export type DatevDialect = "auto" | "zeitstrom" | "lodas" | "lug";
 export type DatevIssueSeverity = "error" | "warning" | "info";
@@ -61,6 +61,7 @@ export interface DatevValidationOptions {
 
 export interface DatevValidationResult {
   tool: "arbzg-de";
+  legalBasisAsOf: typeof LEGAL_BASIS_AS_OF;
   dialectDetected: "zeitstrom-10col" | "zeitstrom-3col" | "lodas" | "lug" | "unknown";
   encodingDetected: DatevEncodingDetected;
   valid: boolean;
@@ -2395,6 +2396,7 @@ function buildDatevResult(
 
   return {
     tool: "arbzg-de",
+    legalBasisAsOf: LEGAL_BASIS_AS_OF,
     dialectDetected,
     encodingDetected,
     valid: errorCount === 0,

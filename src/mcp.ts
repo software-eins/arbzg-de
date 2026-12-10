@@ -6,7 +6,7 @@
 
 import { validateDatevExport, type DatevDialect } from "./datev.ts";
 import { evaluateArbzg, getGermanHolidays, getRulesCatalog, PACKAGE_VERSION } from "./evaluate.ts";
-import { LEGAL_NOTICE, type ArbzgEvaluationInput, type StateInput } from "./types.ts";
+import { LEGAL_BASIS_AS_OF, LEGAL_NOTICE, type ArbzgEvaluationInput, type StateInput } from "./types.ts";
 
 interface JsonRpcRequest {
   jsonrpc: "2.0";
@@ -29,7 +29,7 @@ const MCP_TOOLS = [
   {
     name: "arbzg_check",
     description:
-      "Deterministische technische Vorprüfung von Arbeitszeiten nach deutschem Arbeitszeitgesetz (ArbZG §§ 3–13, optional JArbSchG/MuSchG) inkl. Sommer-/Winterzeit (Europe/Berlin) und 16 Bundesländer-Feiertagen. Herausgegeben von zeitstrom (Software 1 GmbH).",
+      "Berechnet Arbeitszeiten, Pausen, Ruhezeiten und Sonn-/Feiertagsgrenzen aus den übergebenen Werten nach den gesetzlichen Grundregeln (ArbZG §§ 3–13, optional JArbSchG/MuSchG) inkl. Europe/Berlin-DST und 16 Bundesländer-Feiertagen. Herausgegeben von zeitstrom (Software 1 GmbH).",
     inputSchema: {
       type: "object",
       required: ["blocks"],
@@ -154,7 +154,7 @@ const MCP_TOOLS = [
   {
     name: "datev_validate",
     description:
-      "Validiert DATEV-LODAS-ASCII-, DATEV-Lohn-und-Gehalt-(LuG)- oder zeitstrom-DATEV-Zeitexporte auf Syntax-, Kodierungs-, Dezimalkomma-, Kopfzeilen-, LANr- und Stundenplausibilitätsfehler.",
+      "Kontrolliert DATEV-LODAS-ASCII-, DATEV-Lohn-und-Gehalt-(LuG)- oder zeitstrom-Lohnimportdateien auf Format-, Kodierungs-, Dezimalkomma-, Kopfzeilen-, LANr- und Stundenplausibilität.",
     inputSchema: {
       type: "object",
       required: ["content"],
@@ -288,7 +288,11 @@ export function handleMcpMessage(req: JsonRpcRequest): Record<string, unknown> |
         return {
           jsonrpc: "2.0",
           id,
-          error: { code: -32601, message: `Unbekanntes Tool: ${name}`, data: { legalNotice: LEGAL_NOTICE } },
+          error: {
+            code: -32601,
+            message: `Unbekanntes Tool: ${name}`,
+            data: { legalBasisAsOf: LEGAL_BASIS_AS_OF, legalNotice: LEGAL_NOTICE },
+          },
         };
       }
 
@@ -303,7 +307,12 @@ export function handleMcpMessage(req: JsonRpcRequest): Record<string, unknown> |
       };
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
-      const errPayload = { tool: "arbzg-de", error: message, legalNotice: LEGAL_NOTICE };
+      const errPayload = {
+        tool: "arbzg-de",
+        legalBasisAsOf: LEGAL_BASIS_AS_OF,
+        error: message,
+        legalNotice: LEGAL_NOTICE,
+      };
       return {
         jsonrpc: "2.0",
         id,
@@ -318,7 +327,11 @@ export function handleMcpMessage(req: JsonRpcRequest): Record<string, unknown> |
   return {
     jsonrpc: "2.0",
     id,
-    error: { code: -32601, message: `Method not found: ${req.method}`, data: { legalNotice: LEGAL_NOTICE } },
+    error: {
+      code: -32601,
+      message: `Method not found: ${req.method}`,
+      data: { legalBasisAsOf: LEGAL_BASIS_AS_OF, legalNotice: LEGAL_NOTICE },
+    },
   };
 }
 
@@ -335,7 +348,7 @@ export function startMcpServer(): void {
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       process.stdout.write(
-        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message, data: { legalNotice: LEGAL_NOTICE } } })}\n`,
+        `${JSON.stringify({ jsonrpc: "2.0", id: null, error: { code: -32700, message, data: { legalBasisAsOf: LEGAL_BASIS_AS_OF, legalNotice: LEGAL_NOTICE } } })}\n`,
       );
     }
   };

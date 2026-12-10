@@ -1,0 +1,40 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.zeitstrom/arbzg-de",
+  "title": "arbzg-de — German ArbZG, Holidays & DATEV Import Validator",
+  "description": "Local stdio MCP for German ArbZG/JArbSchG/MuSchG rules, 16-state holidays & DATEV import checks.",
+  "version": "0.1.1",
+  "websiteUrl": "https://www.zeitstrom.com/open-source/",
+  "repository": {
+    "url": "https://github.com/software-eins/arbzg-de",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://mcp.zeitstrom.com/favicon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "87x87"
+      ]
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "arbzg-de",
+      "version": "0.1.1",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Starts the local stdio MCP server exposing arbzg_check, datev_validate, german_holidays, and arbzg_rules."
+        }
+      ]
+    }
+  ]
+}

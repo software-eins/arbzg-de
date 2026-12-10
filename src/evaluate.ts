@@ -18,7 +18,7 @@ import type {
   HolidayConfig,
   RuleDefinition,
 } from "./types.ts";
-import { LEGAL_NOTICE, NOT_CHECKED } from "./types.ts";
+import { LEGAL_BASIS_AS_OF, LEGAL_NOTICE, NOT_CHECKED } from "./types.ts";
 import { PACKAGE_VERSION } from "./version.ts";
 
 export { PACKAGE_VERSION };
@@ -132,9 +132,12 @@ export function evaluateArbzg(input: ArbzgEvaluationInput): ArbzgEvaluationResul
     ...timeline.allBlocksRaw.filter((b) => b.isZeroDuration).flatMap((b) => b.breakSegmentWarnings),
   ];
 
+  const noStatutoryLimitHit = blockers === 0 && warnings === 0;
+
   return {
     tool: "arbzg-de",
     version: PACKAGE_VERSION,
+    legalBasisAsOf: LEGAL_BASIS_AS_OF,
     country: timeline.country,
     state,
     window: { from: window[0], to: window[1] },
@@ -144,7 +147,8 @@ export function evaluateArbzg(input: ArbzgEvaluationInput): ArbzgEvaluationResul
       warnings,
       hints,
       byCode,
-      compliantTechnicalPrecheck: blockers === 0 && warnings === 0,
+      noStatutoryLimitHit,
+      compliantTechnicalPrecheck: noStatutoryLimitHit,
     },
     findings,
     breakWarnings,
@@ -156,6 +160,7 @@ export function evaluateArbzg(input: ArbzgEvaluationInput): ArbzgEvaluationResul
 export function getRulesCatalog(): {
   tool: "arbzg-de";
   version: string;
+  legalBasisAsOf: typeof LEGAL_BASIS_AS_OF;
   rules: readonly RuleDefinition[];
   notChecked: readonly string[];
   legalNotice: typeof LEGAL_NOTICE;
@@ -163,6 +168,7 @@ export function getRulesCatalog(): {
   return {
     tool: "arbzg-de",
     version: PACKAGE_VERSION,
+    legalBasisAsOf: LEGAL_BASIS_AS_OF,
     rules: RULE_CATALOG,
     notChecked: NOT_CHECKED,
     legalNotice: LEGAL_NOTICE,
@@ -173,6 +179,7 @@ export function getGermanHolidays(year: number, config: HolidayConfig = {}) {
   return {
     tool: "arbzg-de" as const,
     version: PACKAGE_VERSION,
+    legalBasisAsOf: LEGAL_BASIS_AS_OF,
     year,
     state: normalizeStateCode(config.state),
     holidays: getGermanHolidaysForYear(year, config),
