@@ -128,6 +128,17 @@ npx -y arbzg-de@0.1.1 mcp
 | **`com.zeitstrom/mcp-public`** | `https://mcp.zeitstrom.com/public` (Zero-Auth) | Kostenloses zeitstrom-Basic-Konto direkt anlegen (bis 5 aktive Mitarbeiter) |
 | **`com.zeitstrom/advisor`** | `https://www.zeitstrom.com/api/mcp` (Zero-Auth) | Read-Only TCO-, Terminal-, ROI- & Angebots-Tools |
 
+### Glama MCP Server Listing
+
+`arbzg-de` ist öffentlich im [Glama MCP Server Directory (`software-eins/arbzg-de`)](https://glama.ai/mcp/servers/software-eins/arbzg-de) gelistet. Auf der Listing-Seite lassen sich vor der lokalen Installation:
+
+- alle verfügbaren MCP-Tools sowie der Qualitäts-Score direkt einsehen,
+- der MCP-Server online über den [MCP Inspector](https://glama.ai/mcp/inspector) ausprobieren.
+
+<a href="https://glama.ai/mcp/servers/software-eins/arbzg-de">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/software-eins/arbzg-de/badge" alt="arbzg-de MCP server" />
+</a>
+
 ---
 
 ## Markenhinweis & Lizenz
