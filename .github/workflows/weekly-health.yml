@@ -1,9 +1,15 @@
-name: Weekly Cloud Healthcheck
+name: Weekly Cloud Healthcheck & Legal Watch
 
 on:
   schedule:
     - cron: "0 7 * * 1"
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run for legal/link watch (do not open or update GitHub issues)"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   healthcheck:
@@ -16,8 +22,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node-version }}
+          cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
       - run: npm test
       - run: npm pack --dry-run
+
+  legal-and-link-watch:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Check statutory sources on gesetze-im-internet.de & zeitstrom.com links
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || false }}
+        run: node .github/scripts/weekly-watch.mjs

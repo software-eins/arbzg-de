@@ -1,0 +1,108 @@
+{
+  "package": "arbzg-de",
+  "baselineCapturedAt": "2026-12-15",
+  "legalSources": [
+    {
+      "id": "arbzg-3",
+      "norm": "§ 3 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__3.html",
+      "sha256": "a359858566e54e211f3736a182c80ac422a2afc8139556c2513cc774396a5dee"
+    },
+    {
+      "id": "arbzg-4",
+      "norm": "§ 4 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__4.html",
+      "sha256": "8fe0ce78164a337c039d28918d44a4d8637a26bd09987a03a9bd21310397b14d"
+    },
+    {
+      "id": "arbzg-5",
+      "norm": "§ 5 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__5.html",
+      "sha256": "7873deb036ac1ee58c841c7583b0eaf66c430904b62300e504363f6777e2b205"
+    },
+    {
+      "id": "arbzg-6",
+      "norm": "§ 6 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__6.html",
+      "sha256": "76da3492cd0767be87deaf0ae916ffc7ecb84b6c5bb293418920b2385e25453d"
+    },
+    {
+      "id": "arbzg-9",
+      "norm": "§ 9 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__9.html",
+      "sha256": "0058aca6d9f43efc29927ebeaeded1fd131bf4529e3a992a89363dd193f857e1"
+    },
+    {
+      "id": "arbzg-11",
+      "norm": "§ 11 ArbZG",
+      "url": "https://www.gesetze-im-internet.de/arbzg/__11.html",
+      "sha256": "5e17affb444dc8e5bd9072829a482a40b38455fd0cc48a9d476c74a2c7181c43"
+    },
+    {
+      "id": "jarbschg-8",
+      "norm": "§ 8 JArbSchG",
+      "url": "https://www.gesetze-im-internet.de/jarbschg/__8.html",
+      "sha256": "16cab5b829fb07638297e02b0ce0a2b5a1216ebf2f603f831cd138b7f858174f"
+    },
+    {
+      "id": "jarbschg-11",
+      "norm": "§ 11 JArbSchG",
+      "url": "https://www.gesetze-im-internet.de/jarbschg/__11.html",
+      "sha256": "dfe77b605ee06af30d1c495186a1a84791ec515720474866fc6f3739c5836c22"
+    },
+    {
+      "id": "jarbschg-13",
+      "norm": "§ 13 JArbSchG",
+      "url": "https://www.gesetze-im-internet.de/jarbschg/__13.html",
+      "sha256": "8bcab388460c2b2ed1f001675a336d078c2e4e7b5c94bded8a37a82af1af3072"
+    },
+    {
+      "id": "jarbschg-14",
+      "norm": "§ 14 JArbSchG",
+      "url": "https://www.gesetze-im-internet.de/jarbschg/__14.html",
+      "sha256": "94bc7d25b50885922f1c22d66657bfe9b2d0cf1c77dfe55abd23782580557a22"
+    },
+    {
+      "id": "jarbschg-16",
+      "norm": "§ 16 JArbSchG",
+      "url": "https://www.gesetze-im-internet.de/jarbschg/__16.html",
+      "sha256": "934898886b140e7e676aa29dbd250cbad748c081b103ff7c19d47f62155a3ca2"
+    },
+    {
+      "id": "muschg-4",
+      "norm": "§ 4 MuSchG",
+      "url": "https://www.gesetze-im-internet.de/muschg_2018/__4.html",
+      "sha256": "a2199b8c705cec3f73ade1ea3c5435eedd32127ba6481f1435312b3887194303"
+    },
+    {
+      "id": "muschg-5",
+      "norm": "§ 5 MuSchG",
+      "url": "https://www.gesetze-im-internet.de/muschg_2018/__5.html",
+      "sha256": "b2938b1b0430139fdf5a1c222d46b8ec07ac01f10a13c811c79b2a84366fae26"
+    },
+    {
+      "id": "muschg-6",
+      "norm": "§ 6 MuSchG",
+      "url": "https://www.gesetze-im-internet.de/muschg_2018/__6.html",
+      "sha256": "f51de6e058e74730ebcd89221b77cba056b163363abdced55dc80a0f225caf61"
+    }
+  ],
+  "siteLinks": [
+    {
+      "label": "zeitstrom Open-Source-Hub",
+      "url": "https://www.zeitstrom.com/open-source/"
+    },
+    {
+      "label": "zeitstrom Arbeitszeitrechner",
+      "url": "https://www.zeitstrom.com/rechner/arbeitszeitrechner/"
+    },
+    {
+      "label": "zeitstrom Lohnimport-Prüfer",
+      "url": "https://www.zeitstrom.com/rechner/lohnimport-pruefer/"
+    },
+    {
+      "label": "zeitstrom MCP-Übersicht",
+      "url": "https://www.zeitstrom.com/mcp/"
+    }
+  ]
+}
