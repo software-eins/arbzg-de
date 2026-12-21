@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const BASELINE_PATH = resolve(".github/legal-watch-baseline.json");
@@ -14,11 +14,28 @@ function sleep(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function fetchWithRetry(url, init = {}, attempts = 3) {
+function formatError(err) {
+  if (!(err instanceof Error)) return String(err);
+  const cause = err.cause && typeof err.cause === "object" ? err.cause : null;
+  const code = cause && "code" in cause && cause.code ? String(cause.code) : "";
+  return code ? `${err.message} (${code})` : err.message;
+}
+
+function writeStepSummary(markdown) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath) return;
+  try {
+    appendFileSync(summaryPath, `${markdown}\n`, "utf8");
+  } catch {
+    // Ignore summary write errors outside Actions
+  }
+}
+
+async function fetchWithRetry(url, init = {}, attempts = 3, timeoutMs = 15000) {
   let lastErr;
   for (let i = 1; i <= attempts; i++) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 15000);
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const res = await fetch(url, {
         redirect: "follow",
@@ -89,32 +106,58 @@ async function ensureLabels(labels) {
   }
 }
 
+async function inspectLegalResponse(src, res, legalChanges, legalErrors) {
+  if (res.status !== 200) {
+    legalErrors.push({ ...src, status: res.status });
+    console.log(`[LEGAL ERROR] ${src.norm} (${src.url}) -> HTTP ${res.status}`);
+    return;
+  }
+  const { matchedBlocks, sha256 } = extractJnhtmlHash(await res.arrayBuffer());
+  if (matchedBlocks === 0) {
+    legalErrors.push({ ...src, status: "html-structure-changed" });
+    console.log(`[LEGAL PARSE] ${src.norm} (${src.url}) -> no <div class="jnhtml"> block found`);
+  } else if (sha256 !== src.sha256) {
+    legalChanges.push({ ...src, observedSha256: sha256 });
+    console.log(`[LEGAL CHANGED] ${src.norm} (${src.url}) -> ${sha256.slice(0, 12)} != ${src.sha256.slice(0, 12)}`);
+  } else {
+    console.log(`[LEGAL OK] ${src.norm} (${sha256.slice(0, 12)})`);
+  }
+}
+
 async function runChecks() {
   const legalChanges = [];
   const legalErrors = [];
   const brokenLinks = [];
+  let legalHostBlocked = false;
 
-  for (const src of baseline.legalSources) {
+  if (baseline.legalSources.length > 0) {
+    const first = baseline.legalSources[0];
+    let probeRes = null;
     try {
-      const res = await fetchWithRetry(src.url);
-      if (res.status !== 200) {
-        legalErrors.push({ ...src, status: res.status });
-        console.log(`[LEGAL ERROR] ${src.norm} (${src.url}) -> HTTP ${res.status}`);
-        continue;
-      }
-      const { matchedBlocks, sha256 } = extractJnhtmlHash(await res.arrayBuffer());
-      if (matchedBlocks === 0) {
-        legalErrors.push({ ...src, status: "html-structure-changed" });
-        console.log(`[LEGAL PARSE] ${src.norm} (${src.url}) -> no <div class="jnhtml"> block found`);
-      } else if (sha256 !== src.sha256) {
-        legalChanges.push({ ...src, observedSha256: sha256 });
-        console.log(`[LEGAL CHANGED] ${src.norm} (${src.url}) -> ${sha256.slice(0, 12)} != ${src.sha256.slice(0, 12)}`);
-      } else {
-        console.log(`[LEGAL OK] ${src.norm} (${sha256.slice(0, 12)})`);
-      }
+      probeRes = await fetchWithRetry(first.url, {}, 2, 8000);
     } catch (err) {
-      legalErrors.push({ ...src, status: err instanceof Error ? err.message : String(err) });
-      console.log(`[LEGAL ERROR] ${src.norm} (${src.url}) -> ${String(err)}`);
+      legalHostBlocked = true;
+      const reason = formatError(err);
+      console.log(
+        `[LEGAL SKIPPED] gesetze-im-internet.de unreachable from this runner IP (${reason}) — skipping statutory hash checks to avoid Azure-IP false alarm; zeitstrom.com links will still be checked.`,
+      );
+      writeStepSummary(
+        `### Legal Watch Notice\n- \`gesetze-im-internet.de\` war von dieser Runner-IP nicht erreichbar (\`${reason}\`, bekanntes Azure-IP-Blocking bei \`juris.de\`). Normtext-Abgleich für diesen Lauf übersprungen; \`zeitstrom.com\`-Links wurden regulär geprüft.`,
+      );
+    }
+
+    if (!legalHostBlocked && probeRes) {
+      await inspectLegalResponse(first, probeRes, legalChanges, legalErrors);
+      for (const src of baseline.legalSources.slice(1)) {
+        try {
+          const res = await fetchWithRetry(src.url);
+          await inspectLegalResponse(src, res, legalChanges, legalErrors);
+        } catch (err) {
+          const reason = formatError(err);
+          legalErrors.push({ ...src, status: reason });
+          console.log(`[LEGAL ERROR] ${src.norm} (${src.url}) -> ${reason}`);
+        }
+      }
     }
   }
 
@@ -128,8 +171,9 @@ async function runChecks() {
         console.log(`[LINK OK] ${link.label} (${link.url}) -> HTTP 200`);
       }
     } catch (err) {
-      brokenLinks.push({ ...link, status: err instanceof Error ? err.message : String(err) });
-      console.log(`[LINK BROKEN] ${link.label} (${link.url}) -> ${String(err)}`);
+      const reason = formatError(err);
+      brokenLinks.push({ ...link, status: reason });
+      console.log(`[LINK BROKEN] ${link.label} (${link.url}) -> ${reason}`);
     }
   }
 
@@ -177,7 +221,7 @@ async function runChecks() {
   const body = lines.join("\n");
 
   if (DRY_RUN || !GH_TOKEN || !GH_REPO) {
-    console.log(`\n[DRY_RUN=${DRY_RUN}] Findings=${hasFindings} Fingerprint=${fingerprint}`);
+    console.log(`\n[DRY_RUN=${DRY_RUN}] Findings=${hasFindings} LegalHostBlocked=${legalHostBlocked} Fingerprint=${fingerprint}`);
     if (hasFindings) console.log(body);
     return;
   }
@@ -208,7 +252,7 @@ async function runChecks() {
     } else {
       console.log(`Watch issue #${existing.number} already up to date (${fingerprint}) — no duplicate comment.`);
     }
-  } else if (existing) {
+  } else if (existing && !legalHostBlocked) {
     await ghApi(`/issues/${existing.number}/comments`, "POST", {
       body: `Lauf vom \`${today}\`: Alle überwachten Gesetzesquellen und \`zeitstrom.com\`-Links sind wieder unverändert / HTTP 200.`,
     });
